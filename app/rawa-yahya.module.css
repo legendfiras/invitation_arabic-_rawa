@@ -534,21 +534,59 @@
   text-underline-offset: 6px;
 }
 
-/* The second photograph, held back for the farewell so the page closes on the
- * couple. An inset gold rule echoes the seal screen's frame. */
-.portrait {
-  position: relative;
-  inline-size: min(80vw, 340px);
-  margin: 34px auto 30px;
-  padding: 8px;
-  border: 1px solid var(--gold-line-strong);
-  background: var(--ink-raised);
+/* Full-width plates. The earlier portrait was capped at 340px, which left the
+ * page feeling like a card. These run the width of the phone, with the same
+ * gold rule the seal uses, floating inside the photograph. */
+.plateSection {
+  padding: 10px 0 18px;
 }
 
-.portraitImage {
+.plate {
+  position: relative;
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+
+.plateFrame {
+  position: relative;
+  margin-inline: 12px;
+}
+
+.plateFrame::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(201, 162, 75, 0.5);
+  pointer-events: none;
+}
+
+.plateImage {
   display: block;
-  inline-size: 100%;
-  block-size: auto;
+  width: 100%;
+  height: auto;
+}
+
+.sound {
+  position: fixed;
+  z-index: 50;
+  /* On the photograph, clear of the date and the detail lines. */
+  inset-block-start: max(14px, env(safe-area-inset-top));
+  inset-inline-end: max(14px, env(safe-area-inset-left));
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid var(--gold-line-strong);
+  border-radius: 999px;
+  background: rgba(18, 16, 13, 0.78);
+  color: var(--gold-light);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  touch-action: manipulation;
+}
+
+.sound:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 3px;
 }
 
 .closingLine {

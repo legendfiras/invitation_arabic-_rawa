@@ -4,7 +4,7 @@ import { demoFontVariables } from "@/lib/demo-fonts";
 import { getPageUrl } from "@/lib/site";
 import "./globals.css";
 
-const title = "روى ويحيى — دعوة زفاف";
+const title = "روى ويحيى — دعوة خطبة";
 const description =
   "بمشيئة الله، نتشرّف بدعوتكم لمشاركتنا فرحتنا — الجمعة ٢٥ كانون الأول ٢٠٢٦.";
 

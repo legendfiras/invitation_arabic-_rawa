@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 import {
   Countdown,
   GoogleMapsLink,
@@ -11,18 +12,33 @@ import {
 import { numberFormatter } from "@/lib/demo-language";
 import { CalendarLinks } from "./CalendarLinks";
 import {
+  birthdayImage,
   closingImage,
   copy,
+  facultyImage,
   googleCalendarHref,
   heroImage,
   icsHref,
   invitationConfig,
   sealDate,
+  themeSrc,
   venueMapsHref,
 } from "./content";
 import styles from "./rawa-yahya.module.css";
 
 const formatNumber = numberFormatter(true);
+const themeVolume = 0.62;
+
+function fadeTheme(audio: HTMLAudioElement) {
+  let started: number | null = null;
+  const tick = (now: number) => {
+    started ??= now;
+    const progress = Math.min(1, Math.max(0, (now - started) / 1400));
+    audio.volume = themeVolume * progress;
+    if (progress < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 
 // Copied from the Arabic Luxury template unchanged.
 function WaxSeal() {
@@ -105,8 +121,49 @@ function WaxSeal() {
 
 const emptySubscribe = () => () => {};
 
+function Portrait({
+  src,
+  width,
+  height,
+  alt,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}) {
+  return (
+    <figure className={styles.plate}>
+      <div className={styles.plateFrame}>
+        <Image
+          alt={alt}
+          className={styles.plateImage}
+          src={src}
+          width={width}
+          height={height}
+          sizes="(max-width: 760px) 100vw, 760px"
+        />
+      </div>
+    </figure>
+  );
+}
+
 export function RawaYahyaExperience() {
   const [opened, setOpened] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const sync = () => setPlaying(!audio.paused);
+    audio.addEventListener("play", sync);
+    audio.addEventListener("pause", sync);
+    return () => {
+      audio.removeEventListener("play", sync);
+      audio.removeEventListener("pause", sync);
+    };
+  }, []);
   // Server and the first client paint share an empty origin so hydration
   // matches; the live origin is filled in immediately after.
   const pageUrl = useSyncExternalStore(
@@ -114,6 +171,36 @@ export function RawaYahyaExperience() {
     () => window.location.origin,
     () => "",
   );
+
+  function openInvitation() {
+    setOpened(true);
+    const audio = audioRef.current;
+    if (!audio) return;
+    // play() has to run inside the tap. A later effect loses the gesture on iPhone.
+    audio.volume = 0;
+    audio
+      .play()
+      .then(() => {
+        setPlaying(true);
+        fadeTheme(audio);
+      })
+      .catch(() => setPlaying(false));
+  }
+
+  function toggleTheme() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (playing) {
+      audio.pause();
+      setPlaying(false);
+      return;
+    }
+    audio.volume = themeVolume;
+    audio
+      .play()
+      .then(() => setPlaying(true))
+      .catch(() => setPlaying(false));
+  }
 
   return (
     <div className={styles.root} dir="rtl" lang="ar" data-opened={opened}>
@@ -166,6 +253,15 @@ export function RawaYahyaExperience() {
         <p className={styles.welcomeLine}>{copy.welcome.line}</p>
       </section>
 
+      <section className={styles.plateSection} aria-label={facultyImage.alt}>
+        <Portrait
+          src={facultyImage.src}
+          width={facultyImage.width}
+          height={facultyImage.height}
+          alt={facultyImage.alt}
+        />
+      </section>
+
       <section className={`${styles.section} ${styles.sectionDetails}`}>
         <OrnamentDivider className={styles.divider} />
         <h2 className={styles.sectionLabel}>{copy.details.label}</h2>
@@ -213,27 +309,51 @@ export function RawaYahyaExperience() {
         </div>
       </section>
 
+      <section className={styles.plateSection} aria-label={birthdayImage.alt}>
+        <Portrait
+          src={birthdayImage.src}
+          width={birthdayImage.width}
+          height={birthdayImage.height}
+          alt={birthdayImage.alt}
+        />
+      </section>
+
+      <section className={styles.plateSection} aria-label={copy.closing.imageAlt}>
+        <Portrait
+          src={closingImage.src}
+          width={closingImage.width}
+          height={closingImage.height}
+          alt={copy.closing.imageAlt}
+        />
+      </section>
+
       <section className={`${styles.section} ${styles.sectionClosing}`}>
-        <OrnamentDivider className={styles.divider} />
-        <figure className={styles.portrait}>
-          <Image
-            alt={copy.closing.imageAlt}
-            className={styles.portraitImage}
-            src={closingImage.src}
-            width={closingImage.width}
-            height={closingImage.height}
-            sizes="(max-width: 420px) 80vw, 340px"
-          />
-        </figure>
         <p className={styles.closingLine}>{copy.closing.line}</p>
         <p className={styles.signature}>{copy.closing.signature}</p>
       </section>
+
+      <audio ref={audioRef} src={themeSrc} loop preload="auto" playsInline />
+      {opened ? (
+        <button
+          type="button"
+          className={styles.sound}
+          aria-pressed={playing}
+          aria-label={playing ? "إيقاف الموسيقى" : "تشغيل الموسيقى"}
+          onClick={toggleTheme}
+        >
+          {playing ? (
+            <Volume2 aria-hidden="true" size={18} strokeWidth={1.5} />
+          ) : (
+            <VolumeX aria-hidden="true" size={18} strokeWidth={1.5} />
+          )}
+        </button>
+      ) : null}
 
       <RevealGate
         className={styles.gate}
         dir="rtl"
         open={opened}
-        onOpen={() => setOpened(true)}
+        onOpen={openInvitation}
         label={copy.gate.hint}
       >
         <span className={styles.gateGrain} />

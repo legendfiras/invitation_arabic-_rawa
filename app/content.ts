@@ -48,6 +48,25 @@ export const closingImage = {
   height: 1295,
 };
 
+/** Faculty steps, bouquet. The scooter and its plate are cropped out. */
+export const facultyImage = {
+  src: "/invitations/rawa/faculty.jpg",
+  width: 1400,
+  height: 1867,
+  alt: "روى تحمل باقة ورد، ويحيى إلى جانبها، أمام كلية طب الأسنان",
+};
+
+/** Birthday, sparklers, the blue 23. */
+export const birthdayImage = {
+  src: "/invitations/rawa/birthday.jpg",
+  width: 1400,
+  height: 1789,
+  alt: "روى ويحيى يمسكان بشموع متلألئة أمام بالونات",
+};
+
+/** Starts when the seal is opened. */
+export const themeSrc = "/invitations/rawa/theme.mp3";
+
 export const copy = {
   gate: {
     overline: "دعوة",
