@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     locale: "ar_LB",
     images: [
       {
-        url: "/invitations/rawa/share-card.jpg",
+        url: "/invitations/rawa/share-card-v2.jpg",
         width: 1200,
         height: 630,
         alt: "مروى ويحيى — الجمعة ٢٥ كانون الأول ٢٠٢٦",
