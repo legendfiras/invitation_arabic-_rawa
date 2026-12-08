@@ -12,24 +12,24 @@ export const invitationConfig = {
   start: "2026-12-25T18:00:00+02:00",
 } as const;
 
-const pageUrl = "https://invitations.roytech.solutions/rawa-yahya";
-
 /** The client's own share link to the venue's Maps pin (33.7975, 35.4851). */
 export const venueMapsHref = "https://maps.app.goo.gl/LWzQiM4FjeSpVwUF9";
 
 const venueLocation = "Vera Wedding Venue, Choueifat, Lebanon";
 
 /** Same event as the .ics: Google wants UTC stamps without separators. */
-export const googleCalendarHref = `https://calendar.google.com/calendar/render?${new URLSearchParams(
-  {
+export function googleCalendarHref(pageUrl: string) {
+  return `https://calendar.google.com/calendar/render?${new URLSearchParams({
     action: "TEMPLATE",
     text: "زفاف روى ويحيى",
     dates: "20261225T160000Z/20261225T210000Z",
-    details: `بمشيئة الله، نتشرّف بدعوتكم لمشاركتنا فرحتنا.\n${pageUrl}`,
+    details: pageUrl
+      ? `بمشيئة الله، نتشرّف بدعوتكم لمشاركتنا فرحتنا.\n${pageUrl}`
+      : "بمشيئة الله، نتشرّف بدعوتكم لمشاركتنا فرحتنا.",
     location: venueLocation,
     ctz: "Asia/Beirut",
-  },
-)}`;
+  })}`;
+}
 
 /** Static, so it carries a fixed UID (no duplicates) and a day-before alarm.
  * Keep it in step with `invitationConfig` if the date or time ever changes. */

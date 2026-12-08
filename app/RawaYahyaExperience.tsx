@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   Countdown,
   GoogleMapsLink,
@@ -103,8 +103,17 @@ function WaxSeal() {
   );
 }
 
+const emptySubscribe = () => () => {};
+
 export function RawaYahyaExperience() {
   const [opened, setOpened] = useState(false);
+  // Server and the first client paint share an empty origin so hydration
+  // matches; the live origin is filled in immediately after.
+  const pageUrl = useSyncExternalStore(
+    emptySubscribe,
+    () => window.location.origin,
+    () => "",
+  );
 
   return (
     <div className={styles.root} dir="rtl" lang="ar" data-opened={opened}>
@@ -189,7 +198,7 @@ export function RawaYahyaExperience() {
         <div className={styles.actions}>
           <CalendarLinks
             icsHref={icsHref}
-            googleHref={googleCalendarHref}
+            googleHref={googleCalendarHref(pageUrl)}
             label={copy.details.calendar}
             googleAlt={copy.details.googleAlt}
             appleAlt={copy.details.appleAlt}

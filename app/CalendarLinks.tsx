@@ -48,10 +48,10 @@ export function CalendarLinks({
     <>
       <a
         href={primary}
-        className={`inline-flex items-center gap-2 ${className}`}
+        className={className}
         {...(apple ? {} : external)}
       >
-        <CalendarPlus aria-hidden="true" className="size-4" strokeWidth={1.5} />
+        <CalendarPlus aria-hidden="true" size={18} strokeWidth={1.5} />
         {label}
       </a>
       <a

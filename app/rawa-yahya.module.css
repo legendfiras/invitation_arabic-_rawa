@@ -157,7 +157,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 100px 28px 66px;
+  padding: max(88px, calc(72px + env(safe-area-inset-top)))
+    max(20px, env(safe-area-inset-right))
+    max(48px, calc(28px + env(safe-area-inset-bottom)))
+    max(20px, env(safe-area-inset-left));
   text-align: center;
 }
 
@@ -188,6 +191,7 @@
   align-items: baseline;
   justify-content: center;
   gap: 16px;
+  max-inline-size: 100%;
   margin: 4px 0 2px;
 }
 
@@ -213,7 +217,7 @@
   font-size: calc(15.5px * var(--ar-ui));
   font-weight: 400;
   line-height: 1.3;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 
@@ -230,11 +234,15 @@
 }
 
 .date {
+  max-inline-size: 16em;
+  margin-inline: auto;
   color: var(--gold-light);
   font-family: var(--font-display);
   font-size: var(--date-size);
   font-weight: var(--date-weight);
   letter-spacing: var(--ls-06);
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
 .scrollCue {
@@ -276,12 +284,14 @@
 
 .section {
   position: relative;
-  padding: 14px 30px 72px;
+  padding: 14px max(20px, env(safe-area-inset-right)) 72px
+    max(20px, env(safe-area-inset-left));
   text-align: center;
 }
 
 .sectionClosing {
   padding-top: 26px;
+  padding-bottom: max(72px, calc(48px + env(safe-area-inset-bottom)));
 }
 
 .divider {
@@ -368,7 +378,7 @@
 
 .fact {
   display: grid;
-  grid-template-columns: 84px 1fr;
+  grid-template-columns: minmax(4.5em, 84px) minmax(0, 1fr);
   align-items: baseline;
   gap: 12px;
   padding-block: 14px;
@@ -459,7 +469,10 @@
 .ghostButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 9px;
+  max-inline-size: 100%;
+  min-block-size: 48px;
   margin-top: 22px;
   padding: 13px 26px;
   border: 1px solid var(--gold-line-strong);
@@ -469,6 +482,9 @@
   font-family: var(--font-label);
   font-size: calc(13.5px * var(--ar-ui));
   letter-spacing: var(--ls-16);
+  line-height: 1.3;
+  text-align: center;
+  touch-action: manipulation;
   transition: border-color 0.25s ease, color 0.25s ease;
 }
 
@@ -480,8 +496,11 @@
 .goldButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 15px 30px;
+  max-inline-size: 100%;
+  min-block-size: 48px;
+  padding: 15px 28px;
   border: 0;
   border-radius: 999px;
   background: var(--gold-gradient);
@@ -491,7 +510,10 @@
   font-size: calc(13.5px * var(--ar-ui));
   font-weight: 500;
   letter-spacing: var(--ls-16);
+  line-height: 1.3;
+  text-align: center;
   text-transform: uppercase;
+  touch-action: manipulation;
 }
 
 /* ---------------------------------------------------------------- closing */
@@ -550,6 +572,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
+  height: 100dvh;
   opacity: 1;
   transition:
     opacity 1s ease 0.45s,
@@ -600,7 +623,10 @@
 }
 
 .gateFrame {
-  inset: 16px;
+  inset: max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
   border: 1px solid rgba(201, 162, 75, 0.22);
 }
 
@@ -619,6 +645,12 @@
   font-size: var(--gate-overline-size);
   letter-spacing: var(--ls-42);
   text-transform: uppercase;
+}
+
+.seal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .seal {
@@ -754,6 +786,80 @@
   }
   50% {
     transform: translateY(-4px) scale(1.015);
+  }
+}
+
+/* The composition is drawn at 390px. Below that, keep the names, the date,
+ * and the detail rows inside the screen instead of clipping at the edge. */
+@media (max-width: 380px) {
+  .root[dir="rtl"] {
+    --name-size: 40px;
+    --date-size: 20px;
+  }
+
+  .names {
+    gap: 10px;
+  }
+
+  .heroInner {
+    padding-inline: 16px;
+  }
+
+  .section {
+    padding-inline: 16px;
+  }
+
+  .welcomeLine,
+  .facts {
+    max-inline-size: 100%;
+  }
+
+  .fact {
+    gap: 8px;
+  }
+
+  .goldButton,
+  .ghostButton {
+    padding-inline: 18px;
+  }
+}
+
+/* iPhone SE and other short screens: the seal, date and hint stay fully
+ * visible above the home indicator without scrolling the gate. */
+@media (max-height: 700px) {
+  .seal,
+  .seal svg {
+    width: 148px;
+    height: 148px;
+  }
+
+  .gateOverline {
+    margin-bottom: 18px;
+  }
+
+  .sealDate {
+    margin-top: 14px;
+  }
+
+  .sealHint {
+    margin-top: 16px;
+  }
+
+  /* Short phones: keep the photo, names and date on the first screen. */
+  .hero {
+    height: 100svh;
+  }
+
+  .heroMedia {
+    block-size: 56%;
+  }
+
+  .heroInner {
+    padding-bottom: max(28px, calc(16px + env(safe-area-inset-bottom)));
+  }
+
+  .heroDivider {
+    margin: 12px 0 10px;
   }
 }
 
