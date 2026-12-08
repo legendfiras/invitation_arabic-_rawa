@@ -6,8 +6,8 @@
  * `public/invitations/rawa/rawa-yahya.ics` repeat the date (18:00–23:00 Beirut).
  */
 export const invitationConfig = {
-  /** Arabic initials for the wax seal, right to left: Rawa, then Yahya. */
-  sealInitials: ["ر", "ي"],
+  /** Arabic initials for the wax seal, right to left: Marwa, then Yahya. */
+  sealInitials: ["م", "ي"],
   /** 18:00 Asia/Beirut — Lebanon is on UTC+2 in December. */
   start: "2026-12-25T18:00:00+02:00",
 } as const;
@@ -21,7 +21,7 @@ const venueLocation = "Vera Wedding Venue, Choueifat, Lebanon";
 export function googleCalendarHref(pageUrl: string) {
   return `https://calendar.google.com/calendar/render?${new URLSearchParams({
     action: "TEMPLATE",
-    text: "زفاف روى ويحيى",
+    text: "زفاف مروى ويحيى",
     dates: "20261225T160000Z/20261225T210000Z",
     details: pageUrl
       ? `بمشيئة الله، نتشرّف بدعوتكم لمشاركتنا فرحتنا.\n${pageUrl}`
@@ -53,7 +53,7 @@ export const facultyImage = {
   src: "/invitations/rawa/faculty.jpg",
   width: 1400,
   height: 1867,
-  alt: "روى تحمل باقة ورد، ويحيى إلى جانبها، أمام كلية طب الأسنان",
+  alt: "مروى تحمل باقة ورد، ويحيى إلى جانبها، أمام كلية طب الأسنان",
 };
 
 /** Birthday, sparklers, the blue 23. */
@@ -61,7 +61,7 @@ export const birthdayImage = {
   src: "/invitations/rawa/birthday.jpg",
   width: 1400,
   height: 1789,
-  alt: "روى ويحيى يمسكان بشموع متلألئة أمام بالونات",
+  alt: "مروى ويحيى يمسكان بشموع متلألئة أمام بالونات",
 };
 
 /** Starts when the seal is opened. */
@@ -74,14 +74,14 @@ export const copy = {
   },
   // The first screen is the photo, the names and the date — nothing else.
   hero: {
-    first: { name: "روى", lineage: "غسان شري" },
+    first: { name: "مروى", lineage: "غسان شري" },
     second: { name: "يحيى", lineage: "رياض صبرا" },
     and: "و",
     date: "الجمعة، ٢٥ كانون الأول ٢٠٢٦",
-    imageAlt: "روى ويحيى في الحديقة",
+    imageAlt: "مروى ويحيى في الحديقة",
   },
   welcome: {
-    label: "دعوة زفاف",
+    label: "دعوة خطبة",
     line: "بمشيئة الله، نتشرّف بدعوتكم لمشاركتنا فرحتنا",
   },
   // Countdown, when, where, and both actions in one block, said once.
@@ -106,8 +106,8 @@ export const copy = {
     appleAlt: "أو عبر تقويم Apple أو Outlook",
   },
   closing: {
-    imageAlt: "روى بثوب التخرّج تحمل باقة ورد، ويحيى إلى جانبها",
+    imageAlt: "مروى بثوب التخرّج تحمل باقة ورد، ويحيى إلى جانبها",
     line: "بشوقٍ ننتظر لقاءكم",
-    signature: "روى ويحيى",
+    signature: "مروى ويحيى",
   },
 } as const;

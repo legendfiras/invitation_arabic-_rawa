@@ -4,7 +4,7 @@ import { demoFontVariables } from "@/lib/demo-fonts";
 import { getPageUrl } from "@/lib/site";
 import "./globals.css";
 
-const title = "روى ويحيى — دعوة خطبة";
+const title = "مروى ويحيى — دعوة خطبة";
 const description =
   "بمشيئة الله، نتشرّف بدعوتكم لمشاركتنا فرحتنا — الجمعة ٢٥ كانون الأول ٢٠٢٦.";
 
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
         url: "/invitations/rawa/share-card.jpg",
         width: 1200,
         height: 630,
-        alt: "روى ويحيى — الجمعة ٢٥ كانون الأول ٢٠٢٦",
+        alt: "مروى ويحيى — الجمعة ٢٥ كانون الأول ٢٠٢٦",
       },
     ],
   },

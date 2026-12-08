@@ -10,13 +10,13 @@ DTSTART:20261225T160000Z
 DTEND:20261225T210000Z
 LOCATION:Vera Wedding Venue\, Choueifat\, Lebanon
 GEO:33.7975278;35.4850833
-SUMMARY:زفاف روى ويحيى
+SUMMARY:زفاف مروى ويحيى
 DESCRIPTION:بمشيئة الله، نتشرّف بدعوتكم لمشار
  كتنا فرحتنا.\nhttps://invitations.roytech.solutions/rawa-yahya
 URL:https://invitations.roytech.solutions/rawa-yahya
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:زفاف روى ويحيى — غدًا
+DESCRIPTION:زفاف مروى ويحيى — غدًا
 TRIGGER:-P1D
 END:VALARM
 END:VEVENT
