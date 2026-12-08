@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/clean-export.js && next build && node scripts/publish-export.js",
     "start": "next start"
   },
   "dependencies": {
