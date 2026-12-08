@@ -1,0 +1,798 @@
+/*
+ * Rawa & Yahya — built on the Arabic Luxury template.
+ * Arabic only: the root is always dir="rtl", so the [dir="rtl"] tokens below
+ * are the ones that apply. They are kept as written in the template so a fix
+ * there can be carried across line for line — except the small Arabic
+ * labels, which were raised to a 16px floor after measuring them at 13–14px.
+ * Mobile-first: the composition is designed at 390 x 844 and widens gracefully.
+ *
+ * Bilingual typography is driven entirely by custom properties that flip under
+ * [dir="rtl"], so no element needs a language-specific override:
+ *  - --ls-* : Latin tracking, zeroed in Arabic (spacing breaks joined letters)
+ *  - --font-display / --font-label / --display-weight : per-script families
+ *  - --ar-ui / --ar-display / --ar-leading : optical size compensation
+ *
+ * On the scale tokens: Amiri is a Naskh face whose letterforms sit optically
+ * smaller than Cormorant/Jost at the same nominal px, and its dots and
+ * diacritics carry meaning that disappears below ~13px. Arabic therefore needs
+ * more size and more leading for equal legibility. Every hard-coded size runs
+ * through calc(<latin px> * var(--ar-ui | --ar-display)) so the Latin design is
+ * untouched (factor 1) while Arabic scales up in one place.
+ */
+
+.root {
+  --ink: #12100d;
+  --ink-deep: #0c0a07;
+  --ink-raised: rgba(28, 23, 15, 0.5);
+  --ink-sunken: rgba(12, 10, 7, 0.55);
+  --parchment: #efe7d8;
+  --parchment-bright: #f3ecdd;
+  --gold: #c9a24b;
+  --gold-light: #e3c77e;
+  --gold-line: rgba(201, 162, 75, 0.28);
+  --gold-line-strong: rgba(201, 162, 75, 0.55);
+  --gold-gradient: linear-gradient(180deg, #d9b45e, #b7913f);
+  /* Quietest legible text on --ink: 5.7:1, comfortably past WCAG AA's 4.5:1
+   * for body sizes. Anything below ~0.5 alpha fails at these sizes. */
+  --text-quiet: rgba(239, 231, 216, 0.58);
+
+  --ls-42: 0.42em;
+  --ls-40: 0.4em;
+  --ls-34: 0.34em;
+  --ls-28: 0.28em;
+  --ls-20: 0.2em;
+  --ls-16: 0.16em;
+  --ls-14: 0.14em;
+  --ls-06: 0.06em;
+
+  --font-display: var(--demo-font-serif), Georgia, serif;
+  --font-label: var(--demo-font-sans), system-ui, sans-serif;
+  --display-weight: 500;
+  --ar-ui: 1;
+  --ar-micro: 1;
+  --ar-display: 1;
+  --ar-leading: 1;
+  --name-size: clamp(42px, 13vw, 74px);
+  --date-size: clamp(22px, 6.2vw, 28px);
+  --date-weight: 500;
+  --invite-size: 18px;
+  --signature-size: 30px;
+  --gate-overline-size: 11px;
+  --gate-hint-size: 11.5px;
+  --gate-hint-tracking: var(--ls-28);
+
+  position: relative;
+  width: 100%;
+  overflow-x: hidden;
+  background: var(--ink);
+  color: var(--parchment);
+  font-family: var(--font-label);
+}
+
+.root[dir="rtl"] {
+  --ls-42: 0;
+  --ls-40: 0;
+  --ls-34: 0;
+  --ls-28: 0;
+  --ls-20: 0;
+  --ls-16: 0;
+  --ls-14: 0;
+  --ls-06: 0;
+
+  --font-display: var(--demo-font-arabic), serif;
+  --font-label: var(--demo-font-arabic), serif;
+  --display-weight: 700;
+  /* Labels and body take the full step up; display type is already large
+   * enough that it only needs a nudge. Leading grows for diacritics. */
+  --ar-ui: 1.22;
+  --ar-micro: 1.35;
+  --ar-display: 1.06;
+  --ar-leading: 1.14;
+  --name-size: clamp(44px, 12.5vw, 68px);
+  --date-size: clamp(21px, 6vw, 26px);
+  --date-weight: 400;
+  --invite-size: 17px;
+  --signature-size: 34px;
+  --gate-overline-size: 17px;
+  --gate-hint-size: 16.5px;
+}
+
+/* ------------------------------------------------------------------- hero */
+
+.hero {
+  position: relative;
+  width: 100%;
+  /* A short phone (iPhone SE, 667px) cannot hold the photo and the type on one
+   * screen without the type climbing over their faces; there the hero runs a
+   * little past the fold instead. */
+  height: max(100svh, 760px);
+  overflow: hidden;
+}
+
+.heroBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    120% 100% at 50% 34%,
+    #241d12 0%,
+    #17130d 52%,
+    var(--ink-deep) 100%
+  );
+}
+
+/* The photo owns the top of the screen with nothing over it, and dissolves
+ * into the ink below so the type beneath reads on solid ground. On a phone the
+ * box is a little wider in proportion than the photo, so it fills by width and
+ * both of them stay whole; their faces sit about a third of the way down. */
+.heroMedia {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1;
+  block-size: 62%;
+  margin-inline: auto;
+  max-inline-size: 640px;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+}
+
+/* The photo is full length, so they read small at phone width. A slight
+ * scale about their faces brings them forward; it only trims bench edges and
+ * their feet, which the fade below takes anyway. */
+.heroImage {
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: scale(1.2);
+  /* Right of centre, so the extra scale pushes a water bottle on the bench's
+   * left end out of frame. */
+  transform-origin: 70% 36%;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 100px 28px 66px;
+  text-align: center;
+}
+
+
+.heroContent {
+  /* Invisible against the dark scrim; earns its place only if a brighter hero
+   * photograph is dropped in later. */
+  text-shadow: 0 1px 10px rgba(8, 6, 4, 0.55);
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 1s ease 0.35s,
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+}
+
+.root[data-opened="true"] .heroContent {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* The template sets two short given names on one line around a slanted Latin
+ * ampersand. Here each name carries the father's and family name on a quieter
+ * line beneath it, and an Arabic و stands between them in place of the
+ * ampersand. Side by side rather than stacked, so the block fits under the
+ * photo. */
+.names {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 16px;
+  margin: 4px 0 2px;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.name {
+  color: var(--parchment-bright);
+  font-family: var(--font-display);
+  font-size: var(--name-size);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--ls-06);
+  line-height: calc(1.02 * var(--ar-leading));
+}
+
+.lineage {
+  margin-top: 2px;
+  color: rgba(239, 231, 216, 0.82);
+  font-family: var(--font-display);
+  font-size: calc(15.5px * var(--ar-ui));
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+
+.ampersand {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.heroDivider {
+  margin: 20px 0 18px;
+}
+
+.date {
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: var(--date-size);
+  font-weight: var(--date-weight);
+  letter-spacing: var(--ls-06);
+}
+
+.scrollCue {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  left: 0;
+  opacity: 0;
+  transition: opacity 1s ease 1.1s;
+}
+
+.root[data-opened="true"] .scrollCue {
+  opacity: 1;
+}
+
+.scrollCue span {
+  color: rgba(239, 231, 216, 0.68);
+  font-family: var(--font-label);
+  font-size: calc(11.5px * var(--ar-micro));
+  letter-spacing: var(--ls-34);
+  text-transform: uppercase;
+}
+
+.scrollCue i {
+  display: block;
+  width: 1px;
+  height: 34px;
+  margin: 12px auto 0;
+  animation: drop 2.4s ease-in-out infinite;
+  background: linear-gradient(180deg, rgba(201, 162, 75, 0.8), transparent);
+}
+
+/* --------------------------------------------------------------- sections */
+
+/* The centred sections are the page's resting rhythm. Venue and Dress Code
+ * deliberately break it — one goes full-bleed and left-aligned, the other
+ * narrows to a margin note — so the scroll alternates instead of repeating one
+ * block five times. Vertical padding varies with it. */
+
+.section {
+  position: relative;
+  padding: 14px 30px 72px;
+  text-align: center;
+}
+
+.sectionClosing {
+  padding-top: 26px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.divider span {
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(201, 162, 75, 0.6)
+  );
+}
+
+.divider span:last-of-type {
+  background: linear-gradient(90deg, rgba(201, 162, 75, 0.6), transparent);
+}
+
+.divider i {
+  color: var(--gold);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.heroDivider span {
+  width: 46px;
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 75, 0.7));
+}
+
+.heroDivider span:last-of-type {
+  background: linear-gradient(90deg, rgba(201, 162, 75, 0.7), transparent);
+}
+
+.heroDivider i {
+  font-size: 11px;
+}
+
+.sectionLabel {
+  margin: 34px 0 18px;
+  color: var(--gold);
+  font-family: var(--font-label);
+  font-size: calc(13.5px * var(--ar-ui));
+  letter-spacing: var(--ls-40);
+  text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------- countdown */
+
+/* Welcome — the invitation sentence, given its own breath after the photo
+ * instead of competing with the names on the first screen. Upright: Arabic
+ * has no italic, and Amiri's slanted cut reads as a mistake. */
+.sectionWelcome {
+  padding-top: 64px;
+  padding-bottom: 56px;
+}
+
+.welcomeLine {
+  max-inline-size: 300px;
+  margin-inline: auto;
+  color: rgba(239, 231, 216, 0.88);
+  font-family: var(--font-display);
+  font-size: calc(22px * var(--ar-display));
+  line-height: calc(1.6 * var(--ar-leading));
+  /* Two even lines, not one long line and «فرحتنا» alone beneath it. */
+  text-wrap: balance;
+}
+
+/* Details — countdown, when, where and both actions in one block, so the
+ * facts are said once rather than across three sections. */
+.sectionDetails {
+  padding-bottom: 64px;
+}
+
+.facts {
+  max-inline-size: 330px;
+  margin: 40px auto 34px;
+  border-block: 1px solid var(--gold-line);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 14px;
+  text-align: start;
+}
+
+.fact + .fact {
+  border-block-start: 1px solid var(--gold-line);
+}
+
+.factTerm {
+  color: var(--gold);
+  font-family: var(--font-label);
+  font-size: calc(13.5px * var(--ar-ui));
+}
+
+.factValue {
+  margin: 0;
+  color: var(--parchment-bright);
+  font-family: var(--font-display);
+  font-size: calc(19px * var(--ar-display));
+  line-height: 1.4;
+}
+
+.factNote {
+  display: block;
+  color: var(--text-quiet);
+  font-size: calc(13px * var(--ar-ui));
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* CalendarLinks renders the gold button and its fallback link side by side;
+ * the fallback belongs under both buttons, not between them. */
+.actions .ghostButton {
+  order: 2;
+  margin-top: 0;
+}
+
+.actions .calendarAlt {
+  order: 3;
+  margin-top: 2px;
+}
+
+.countdown {
+  display: flex;
+  max-width: 400px;
+  margin: 0 auto;
+  justify-content: center;
+}
+
+.countdownUnit {
+  position: relative;
+  flex: 1;
+  padding: 0 6px;
+}
+
+.countdownValue {
+  color: var(--parchment-bright);
+  font-family: var(--font-display);
+  font-size: calc(clamp(34px, 10vw, 50px) * var(--ar-display));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.countdownLabel {
+  display: block;
+  margin-top: 9px;
+  color: rgba(201, 162, 75, 0.85);
+  font-family: var(--font-label);
+  font-size: calc(12px * var(--ar-micro));
+  letter-spacing: var(--ls-20);
+  text-transform: uppercase;
+}
+
+.countdownDone {
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: calc(22px * var(--ar-display));
+}
+
+.ghostButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+  padding: 13px 26px;
+  border: 1px solid var(--gold-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold-light);
+  font-family: var(--font-label);
+  font-size: calc(13.5px * var(--ar-ui));
+  letter-spacing: var(--ls-16);
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.ghostButton:focus-visible {
+  border-color: var(--gold);
+  color: var(--parchment-bright);
+}
+
+.goldButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold-gradient);
+  box-shadow: 0 10px 26px rgba(140, 105, 40, 0.32);
+  color: #1a1408;
+  font-family: var(--font-label);
+  font-size: calc(13.5px * var(--ar-ui));
+  font-weight: 500;
+  letter-spacing: var(--ls-16);
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- closing */
+
+/* The other platform's calendar, under the gold button. Quiet, but a real
+ * 44px-tall tap target. */
+.calendarAlt {
+  display: block;
+  inline-size: fit-content;
+  min-block-size: 44px;
+  margin: 14px auto 0;
+  padding: 10px 6px;
+  color: var(--text-quiet);
+  font-family: var(--font-label);
+  font-size: calc(13px * var(--ar-ui));
+  text-decoration: underline;
+  text-decoration-color: var(--gold-line-strong);
+  text-underline-offset: 6px;
+}
+
+/* The second photograph, held back for the farewell so the page closes on the
+ * couple. An inset gold rule echoes the seal screen's frame. */
+.portrait {
+  position: relative;
+  inline-size: min(80vw, 340px);
+  margin: 34px auto 30px;
+  padding: 8px;
+  border: 1px solid var(--gold-line-strong);
+  background: var(--ink-raised);
+}
+
+.portraitImage {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.closingLine {
+  margin-top: 32px;
+  color: rgba(239, 231, 216, 0.8);
+  font-family: var(--font-display);
+  font-size: calc(22px * var(--ar-display));
+}
+
+.signature {
+  margin-top: 20px;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: var(--signature-size);
+  letter-spacing: var(--ls-06);
+}
+
+/* ------------------------------------------------------------------- gate */
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 1;
+  transition:
+    opacity 1s ease 0.45s,
+    visibility 0s linear 1.5s;
+  visibility: visible;
+}
+
+.gate[data-open="true"] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.gate > button {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: radial-gradient(
+    130% 100% at 50% 34%,
+    #1c1811 0%,
+    #14110c 46%,
+    #0b0906 100%
+  );
+  color: inherit;
+  cursor: pointer;
+}
+
+.gateGrain,
+.gateFrame {
+  position: absolute;
+  pointer-events: none;
+}
+
+.gateGrain {
+  inset: 0;
+  animation: grain 6s ease-in-out infinite;
+  background-image: radial-gradient(
+    rgba(201, 162, 75, 0.5) 0.5px,
+    transparent 0.6px
+  );
+  background-size: 4px 4px;
+  opacity: 0.07;
+}
+
+.gateFrame {
+  inset: 16px;
+  border: 1px solid rgba(201, 162, 75, 0.22);
+}
+
+.gateInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gateOverline {
+  display: block;
+  margin-bottom: 38px;
+  color: rgba(201, 162, 75, 0.85);
+  font-family: var(--font-label);
+  font-size: var(--gate-overline-size);
+  letter-spacing: var(--ls-42);
+  text-transform: uppercase;
+}
+
+.seal {
+  position: relative;
+  display: block;
+  width: 188px;
+  height: 188px;
+  animation: sealBreathe 5s ease-in-out infinite;
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55));
+  opacity: 1;
+  transform-origin: 50% 50%;
+  transition:
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.7s ease 0.2s;
+}
+
+.gate[data-open="true"] .seal {
+  animation: none;
+  opacity: 0;
+  transform: scale(1.18) translateY(-4px);
+}
+
+.sealMonogram {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  color: #4c390f;
+  pointer-events: none;
+  text-shadow: 0 1px 0 rgba(246, 231, 184, 0.55);
+  transform: translate(-50%, -58%);
+}
+
+/* ر and ي in Amiri. ر is a small, low letter beside ي, so it is set larger
+ * and lifted until the pair reads as one weight. Between them, a small
+ * diamond in the seal's impressed ink instead of a Latin ampersand. */
+.sealMonogram b {
+  font-family: var(--demo-font-arabic), serif;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sealMonogram b:first-child {
+  font-size: 60px;
+  translate: 0 -5px;
+}
+
+.sealMonogram i {
+  inline-size: 7px;
+  block-size: 7px;
+  align-self: center;
+  background: currentColor;
+  rotate: 45deg;
+  opacity: 0.8;
+}
+
+.sealDate {
+  display: block;
+  margin-top: 22px;
+  color: rgba(201, 162, 75, 0.8);
+  font-family: var(--demo-font-arabic), serif;
+  font-size: 17px;
+}
+
+
+.sealHint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+  animation: pulse 3s ease-in-out infinite;
+  color: rgba(239, 231, 216, 0.72);
+  font-family: var(--font-label);
+  font-size: var(--gate-hint-size);
+  letter-spacing: var(--gate-hint-tracking);
+  text-transform: uppercase;
+  transition: opacity 0.5s ease;
+}
+
+.gate[data-open="true"] .sealHint {
+  opacity: 0;
+}
+
+.sealHint span {
+  width: 22px;
+  height: 1px;
+  background: rgba(201, 162, 75, 0.55);
+}
+
+/* ------------------------------------------------------------- animations */
+
+@keyframes drop {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(7px);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes grain {
+  0%,
+  100% {
+    opacity: 0.05;
+  }
+  50% {
+    opacity: 0.09;
+  }
+}
+
+@keyframes sealBreathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.015);
+  }
+}
+
+@media (min-width: 720px) {
+  .section {
+    padding-bottom: 88px;
+  }
+
+  .heroInner {
+    padding: 120px 40px 110px;
+  }
+
+  /* Past phone width the photo is a 640px column in a wider field: feather
+   * its sides too, so it melts into the ink instead of reading as a box. */
+  .heroMedia {
+    block-size: 64%;
+    -webkit-mask-image:
+      linear-gradient(180deg, #000 60%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(180deg, #000 60%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    mask-composite: intersect;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .heroContent,
+  .scrollCue {
+    opacity: 1;
+    transform: none;
+  }
+}
